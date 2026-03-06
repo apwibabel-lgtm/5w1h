@@ -1,0 +1,223 @@
+import React, { useState } from 'react';
+import { ChevronLeft, ChevronRight, RotateCcw, AlertCircle, Info } from 'lucide-react';
+
+const flashcards = [
+  {
+    id: 1,
+    category: "WHAT (Apa)",
+    question: "Apa masalah utama yang terjadi dalam studi kasus di RSUD 'Maju Jaya'?",
+    answer: "Pasien BPJS mengeluh karena antrean yang sangat panjang dan proses pelayanan pendaftaran yang lambat."
+  },
+  {
+    id: 2,
+    category: "WHO (Siapa)",
+    question: "Siapa yang sering menjadi sasaran kemarahan akibat masalah antrean ini?",
+    answer: "Petugas loket pendaftaran di RSUD 'Maju Jaya' sering menjadi sasaran kemarahan pasien."
+  },
+  {
+    id: 3,
+    category: "WHEN (Kapan)",
+    question: "Kapan pasien mulai mengantre dan kapan loket pendaftaran sebenarnya baru dibuka?",
+    answer: "Pasien mulai mengantre sejak dini hari pukul 04.00 WIB, sedangkan pendaftaran baru dibuka pukul 07.30 WIB."
+  },
+  {
+    id: 4,
+    category: "WHERE (Di mana)",
+    question: "Di mana saja lokasi penumpukan antrean pasien tersebut terjadi?",
+    answer: "Penumpukan terjadi mulai dari selasar rumah sakit hingga meluber sangat panjang ke area parkir RSUD."
+  },
+  {
+    id: 5,
+    category: "WHY (Mengapa)",
+    question: "Mengapa proses pelayanan di loket pendaftaran menjadi sangat lambat?",
+    answer: "Karena sistem rujukan online dari Puskesmas sering tidak terbaca (error) di komputer RSUD, sehingga petugas kesulitan mengakses data."
+  },
+  {
+    id: 6,
+    category: "HOW (Bagaimana)",
+    question: "Bagaimana dampak dari sistem rujukan yang tidak terbaca tersebut terhadap waktu pelayanan?",
+    answer: "Petugas terpaksa melakukan verifikasi dokumen secara manual yang memakan waktu hingga 15 menit per orang, memicu antrean panjang."
+  }
+];
+
+export default function FlashcardGame() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [showContext, setShowContext] = useState(false);
+  const [userAnswers, setUserAnswers] = useState(Array(flashcards.length).fill(''));
+
+  const handleInputChange = (e) => {
+    const newAnswers = [...userAnswers];
+    newAnswers[currentIndex] = e.target.value;
+    setUserAnswers(newAnswers);
+  };
+
+  const handleNext = () => {
+    setIsFlipped(false);
+    setTimeout(() => {
+      setCurrentIndex((prevIndex) => 
+        prevIndex === flashcards.length - 1 ? 0 : prevIndex + 1
+      );
+    }, 150); // Small delay to let card unflip before changing content
+  };
+
+  const handlePrev = () => {
+    setIsFlipped(false);
+    setTimeout(() => {
+      setCurrentIndex((prevIndex) => 
+        prevIndex === 0 ? flashcards.length - 1 : prevIndex - 1
+      );
+    }, 150);
+  };
+
+  const toggleFlip = () => {
+    setIsFlipped(!isFlipped);
+  };
+
+  const progress = ((currentIndex + 1) / flashcards.length) * 100;
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center py-10 px-4 font-sans text-slate-800">
+      
+      {/* CSS Styles for 3D Flip Effect */}
+      <style dangerouslySetInnerHTML={{__html: `
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .card-transition { transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
+      `}} />
+
+      {/* Header Section */}
+      <div className="max-w-2xl w-full text-center mb-8">
+        <h1 className="text-3xl md:text-4xl font-bold text-blue-700 mb-3">
+          Flashcard Analisis 5W1H
+        </h1>
+        <p className="text-slate-600 text-lg">Studi Kasus: Pelayanan Pasien BPJS RSUD "Maju Jaya"</p>
+        
+        <button 
+          onClick={() => setShowContext(!showContext)}
+          className="mt-4 inline-flex items-center gap-2 text-sm text-blue-600 bg-blue-50 px-4 py-2 rounded-full hover:bg-blue-100 transition-colors"
+        >
+          <Info size={16} />
+          {showContext ? "Sembunyikan Skenario Kasus" : "Lihat Skenario Kasus"}
+        </button>
+
+        {/* Case Context Dropdown */}
+        {showContext && (
+          <div className="mt-4 p-5 bg-white border border-blue-100 rounded-xl shadow-sm text-left text-sm text-slate-700 leading-relaxed relative animate-fadeIn">
+            <AlertCircle className="absolute top-4 left-4 text-blue-500" size={20} />
+            <p className="pl-8">
+              "Pasien BPJS di RSUD 'Maju Jaya' sering mengeluh karena harus menunggu di selasar rumah sakit sejak pukul 04.00 WIB untuk mendapatkan nomor pemeriksaan dokter spesialis yang pendaftarannya baru dibuka pukul 07.30 WIB. Petugas loket sering menjadi sasaran kemarahan karena sistem rujukan online dari Puskesmas sering tidak terbaca di komputer RSUD, sehingga petugas terpaksa melakukan verifikasi manual yang memakan waktu 15 menit per orang, yang akhirnya memicu antrean panjang hingga ke area parkir."
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Flashcard Area */}
+      <div className="max-w-xl w-full">
+        {/* Progress Bar */}
+        <div className="mb-6">
+          <div className="flex justify-between text-sm font-medium text-slate-500 mb-2">
+            <span>Kartu {currentIndex + 1} dari {flashcards.length}</span>
+            <span>{Math.round(progress)}% Selesai</span>
+          </div>
+          <div className="w-full bg-slate-200 rounded-full h-2.5">
+            <div 
+              className="bg-blue-600 h-2.5 rounded-full transition-all duration-500 ease-out" 
+              style={{ width: `${progress}%` }}
+            ></div>
+          </div>
+        </div>
+
+        {/* The Card */}
+        <div 
+          className="perspective-1000 w-full h-[450px] sm:h-[480px] cursor-pointer"
+          onClick={toggleFlip}
+        >
+          <div className={`relative w-full h-full transform-style-3d card-transition shadow-xl rounded-2xl ${isFlipped ? 'rotate-y-180' : ''}`}>
+            
+            {/* Front of Card (Question) */}
+            <div className="absolute w-full h-full backface-hidden bg-white border-2 border-slate-100 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-start pt-16 sm:pt-20 text-center">
+              <span className="absolute top-6 left-6 font-bold text-blue-600 tracking-wider text-sm bg-blue-50 px-3 py-1 rounded-md">
+                {flashcards[currentIndex].category}
+              </span>
+              
+              <h2 className="text-lg sm:text-xl md:text-2xl font-semibold text-slate-800 leading-snug mb-6 w-full">
+                {flashcards[currentIndex].question}
+              </h2>
+
+              {/* Kolom Jawaban */}
+              <div className="w-full mt-auto mb-8 text-left" onClick={(e) => e.stopPropagation()}>
+                <label className="block text-sm font-semibold text-slate-600 mb-2">Tulis analisis/jawaban Anda:</label>
+                <textarea
+                  className="w-full p-3 sm:p-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none transition-shadow text-sm sm:text-base text-slate-700 bg-slate-50"
+                  placeholder="Ketik jawaban Anda di sini sebelum membalik kartu..."
+                  rows="3"
+                  value={userAnswers[currentIndex]}
+                  onChange={handleInputChange}
+                ></textarea>
+              </div>
+
+              <p className="absolute bottom-4 text-xs sm:text-sm text-slate-400 flex items-center gap-1 animate-pulse">
+                Klik area luar kotak untuk melihat jawaban <RotateCcw size={14} />
+              </p>
+            </div>
+
+            {/* Back of Card (Answer) */}
+            <div className="absolute w-full h-full backface-hidden bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center rotate-y-180 shadow-inner overflow-y-auto">
+              <span className="absolute top-6 left-6 font-bold text-white/80 tracking-wider text-sm bg-white/20 px-3 py-1 rounded-md">
+                JAWABAN BENAR
+              </span>
+              
+              <div className="text-white w-full mt-6">
+                <p className="text-lg sm:text-xl md:text-2xl font-medium leading-relaxed mb-6">
+                  {flashcards[currentIndex].answer}
+                </p>
+                
+                {/* Menampilkan Jawaban User */}
+                <div className="w-full text-left bg-black/20 p-4 rounded-xl mt-4 border border-white/10">
+                  <p className="text-xs text-blue-200 mb-2 uppercase tracking-wider font-semibold">Jawaban Anda:</p>
+                  <p className="text-sm sm:text-base text-white/90 italic">
+                    {userAnswers[currentIndex] ? `"${userAnswers[currentIndex]}"` : "- Belum ada jawaban yang diisi -"}
+                  </p>
+                </div>
+              </div>
+
+              <p className="absolute bottom-4 text-xs sm:text-sm text-blue-200 flex items-center gap-1">
+                Klik lagi untuk membalik <RotateCcw size={14} />
+              </p>
+            </div>
+            
+          </div>
+        </div>
+
+        {/* Controls */}
+        <div className="flex items-center justify-between mt-8 gap-4">
+          <button 
+            onClick={handlePrev}
+            className="flex-1 flex justify-center items-center gap-2 py-3 px-4 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all font-medium text-slate-700 shadow-sm"
+          >
+            <ChevronLeft size={20} /> Sebelumnya
+          </button>
+          
+          <button 
+            onClick={toggleFlip}
+            className="flex-none p-3 bg-indigo-100 text-indigo-700 rounded-xl hover:bg-indigo-200 transition-colors"
+            title="Balik Kartu"
+          >
+            <RotateCcw size={24} />
+          </button>
+
+          <button 
+            onClick={handleNext}
+            className="flex-1 flex justify-center items-center gap-2 py-3 px-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all font-medium shadow-sm shadow-blue-200"
+          >
+            Selanjutnya <ChevronRight size={20} />
+          </button>
+        </div>
+        
+      </div>
+    </div>
+  );
+}
